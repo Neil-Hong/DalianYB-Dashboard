@@ -1,0 +1,10 @@
+# Hand corrections for fixtures, applied on top of data/generated/fixtures/*.json at build time.
+# Use them when dongqiudi hasn't caught up yet (e.g. an opponent still shown as 待定).
+# Keyed by match id (see data/generated/fixtures/<season>.json). Only the fields given change;
+# home/away are merged field by field. Delete an entry once dongqiudi shows the same thing.
+
+"54646220":   # 2027 CFA Super Cup: dongqiudi still lists the opponent as 待定
+  away:
+    id: "7190"
+    name: 上海海港
+    logo: https://sd.qunliao.info/fastdfs5/M00/6A/80/rB8BO2AbmgCAYbglAABlcqHyDWc494.png

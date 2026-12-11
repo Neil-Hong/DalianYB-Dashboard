@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { parse } from "yaml";
 import club from "../../data/club.json";
 import meta from "../../data/generated/meta.json";
 import squadFile from "../../data/generated/squad.json";
@@ -74,7 +75,27 @@ function readDir<T>(dir: string): Record<string, T> {
   );
 }
 
-const fixtureFiles = readDir<Match[]>("fixtures");
+type FixtureOverride = Partial<Omit<Match, "home" | "away">> & { home?: Partial<Team>; away?: Partial<Team> };
+
+/** Hand corrections from data/fixture-overrides.yaml, keyed by match id. */
+function loadFixtureOverrides(): Record<string, FixtureOverride> {
+  try {
+    const text = fs.readFileSync(path.join(process.cwd(), "data", "fixture-overrides.yaml"), "utf-8");
+    return (parse(text) as Record<string, FixtureOverride>) ?? {};
+  } catch {
+    return {};
+  }
+}
+const fixtureOverrides = loadFixtureOverrides();
+const applyOverride = (m: Match): Match => {
+  const o = fixtureOverrides[m.id];
+  if (!o) return m;
+  return { ...m, ...o, home: { ...m.home, ...o.home }, away: { ...m.away, ...o.away } };
+};
+
+const fixtureFiles = Object.fromEntries(
+  Object.entries(readDir<Match[]>("fixtures")).map(([season, ms]) => [season, ms.map(applyOverride)]),
+);
 const standingFiles = readDir<StandingRow[]>("standings");
 const profileFiles = readDir<PlayerProfile>("players");
 
